@@ -28,3 +28,7 @@ replay_pid*
 # Gradle build output
 build/
 !gradle/wrapper/gradle-wrapper.jar
+
+# Gradle cache and IntelliJ project files
+.gradle/
+.idea/
