@@ -76,10 +76,19 @@ slug() {
 }
 
 if [[ "$dry_run" != true ]]; then
-  gh label create dependencies   --color 0366d6 --description "Dependency update" --force
-  gh label create dependabot-cli --color 5319e7 --description "Opened by the on-demand Dependabot workflow" --force
-  gh label create easy           --color 0e8a16 --description "Dependabot: Docker bump or patch update" --force
-  gh label create medium         --color fbca04 --description "Dependabot: minor update" --force
+  # Only create missing labels: creating labels needs the token's Issues permission, using them doesn't.
+  existing_labels=$(gh label list --limit 500 --json name --jq '.[].name')
+  ensure_label() {
+    grep -qxF "$1" <<<"$existing_labels" && return
+    if ! gh label create "$1" --color "$2" --description "$3"; then
+      echo "::error::Cannot create label '$1'. Create it in the repo, or give DEPENDABOT_CLI_TOKEN the Issues permission." >&2
+      exit 1
+    fi
+  }
+  ensure_label dependencies   0366d6 "Dependency update"
+  ensure_label dependabot-cli 5319e7 "Opened by the on-demand Dependabot workflow"
+  ensure_label easy           0e8a16 "Dependabot: Docker bump or patch update"
+  ensure_label medium         fbca04 "Dependabot: minor update"
   git config user.name "Dependabot CLI"
   git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
   git config advice.detachedHead false
