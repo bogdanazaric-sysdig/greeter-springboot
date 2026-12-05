@@ -30,3 +30,12 @@ Health: `/actuator/health`.
 ```bash
 ./gradlew test             # in-process app on a random port, Postgres in Testcontainers
 ```
+
+## Dependency updates
+
+Dependabot runs weekly and labels its PRs `easy` (Docker image bump or patch update) or `medium` (minor update).
+While an `easy` PR is open, the required check `dependabot/easy-updates` blocks merging other PRs into `main`.
+
+To run Dependabot on demand, go to **Actions → Dependabot on demand → Run workflow**. It needs the repository
+secret `DEPENDABOT_CLI_TOKEN`: a fine-grained personal access token for this repository with Contents, Pull
+requests and Workflows set to read and write.
