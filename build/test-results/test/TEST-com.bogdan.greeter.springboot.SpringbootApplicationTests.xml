@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bogdan.greeter.springboot.SpringbootApplicationTests" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-05T11:31:58.798Z" hostname="MXML4HY61K" time="2.856">
+  <properties/>
+  <testcase name="contextLoads()" classname="com.bogdan.greeter.springboot.SpringbootApplicationTests" time="0.229"/>
+  <system-out><![CDATA[12:31:58.852 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.bogdan.greeter.springboot.SpringbootApplicationTests]: SpringbootApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+12:31:58.888 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.bogdan.greeter.springboot.SpringbootApplication for test class com.bogdan.greeter.springboot.SpringbootApplicationTests
+12:31:58.907 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.bogdan.greeter.springboot.SpringbootApplicationTests]: SpringbootApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+12:31:58.909 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.bogdan.greeter.springboot.SpringbootApplication for test class com.bogdan.greeter.springboot.SpringbootApplicationTests
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v4.0.10)
+
+2026-12-05T12:31:59.009+01:00  INFO 92362 --- [greeter] [    Test worker] c.b.g.s.SpringbootApplicationTests       : Starting SpringbootApplicationTests using Java 21.0.13 with PID 92362 (started by bogdanazaric in /Users/bogdanazaric/code/bogdan/greeter-springboot)
+2026-12-05T12:31:59.010+01:00  INFO 92362 --- [greeter] [    Test worker] c.b.g.s.SpringbootApplicationTests       : No active profile set, falling back to 1 default profile: "default"
+2026-12-05T12:31:59.218+01:00  INFO 92362 --- [greeter] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-05T12:31:59.232+01:00  INFO 92362 --- [greeter] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 11 ms. Found 1 JPA repository interface.
+2026-12-05T12:31:59.398+01:00  INFO 92362 --- [greeter] [    Test worker] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-12-05T12:31:59.403+01:00  INFO 92362 --- [greeter] [    Test worker] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-05T12:31:59.403+01:00  INFO 92362 --- [greeter] [    Test worker] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-05T12:31:59.423+01:00  INFO 92362 --- [greeter] [    Test worker] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 408 ms
+2026-12-05T12:31:59.480+01:00  INFO 92362 --- [greeter] [    Test worker] org.testcontainers.images.PullPolicy     : Image pull policy will be performed by: DefaultPullPolicy()
+2026-12-05T12:31:59.481+01:00  INFO 92362 --- [greeter] [    Test worker] o.t.utility.ImageNameSubstitutor         : Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+2026-12-05T12:31:59.486+01:00  INFO 92362 --- [greeter] [    Test worker] org.testcontainers.DockerClientFactory   : Testcontainers version: 2.0.5
+2026-12-05T12:31:59.674+01:00  INFO 92362 --- [greeter] [    Test worker] o.t.d.DockerClientProviderStrategy       : Found Docker environment with Environment variables, system properties and defaults. Resolved dockerHost=unix:///Users/bogdanazaric/.colima/default/docker.sock
+2026-12-05T12:31:59.674+01:00  INFO 92362 --- [greeter] [    Test worker] org.testcontainers.DockerClientFactory   : Docker host IP address is localhost
+2026-12-05T12:31:59.684+01:00  INFO 92362 --- [greeter] [    Test worker] org.testcontainers.DockerClientFactory   : Connected to docker: 
+  Server Version: 29.5.2
+  API Version: 1.54
+  Operating System: Ubuntu 24.04.4 LTS
+  Total Memory: 1958 MB
+2026-12-05T12:31:59.685+01:00  WARN 92362 --- [greeter] [    Test worker] o.testcontainers.utility.ResourceReaper  : 
+********************************************************************************
+Ryuk has been disabled. This can cause unexpected behavior in your environment.
+********************************************************************************
+2026-12-05T12:31:59.686+01:00  INFO 92362 --- [greeter] [    Test worker] org.testcontainers.DockerClientFactory   : Checking the system...
+2026-12-05T12:31:59.686+01:00  INFO 92362 --- [greeter] [    Test worker] org.testcontainers.DockerClientFactory   : ✔︎ Docker server version should be at least 1.6.0
+2026-12-05T12:31:59.768+01:00  INFO 92362 --- [greeter] [    Test worker] tc.postgres:latest                       : Creating container for image: postgres:latest
+2026-12-05T12:31:59.816+01:00  INFO 92362 --- [greeter] [    Test worker] tc.postgres:latest                       : Container postgres:latest is starting: a966499d854cc2efbba7a75a1a9db6eae15ec3463b433f8a0ceb56a86cbd71fa
+2026-12-05T12:32:00.392+01:00  INFO 92362 --- [greeter] [    Test worker] tc.postgres:latest                       : Container postgres:latest started in PT0.623977S
+2026-12-05T12:32:00.393+01:00  INFO 92362 --- [greeter] [    Test worker] tc.postgres:latest                       : Container is started (JDBC URL: jdbc:postgresql://localhost:32913/test?loggerLevel=OFF)
+2026-12-05T12:32:00.582+01:00  INFO 92362 --- [greeter] [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:32913/test?loggerLevel=OFF (PostgreSQL 19.0)
+2026-12-05T12:32:00.590+01:00  WARN 92362 --- [greeter] [    Test worker] o.f.c.internal.database.base.Database    : Using PostgreSQL 19.0 which is newer than the version Flyway has been verified with. The latest verified version of PostgreSQL is 18.
+2026-12-05T12:32:00.600+01:00  INFO 92362 --- [greeter] [    Test worker] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-12-05T12:32:00.601+01:00  INFO 92362 --- [greeter] [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.006s)
+2026-12-05T12:32:00.616+01:00  INFO 92362 --- [greeter] [    Test worker] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-12-05T12:32:00.648+01:00  INFO 92362 --- [greeter] [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-12-05T12:32:00.652+01:00  INFO 92362 --- [greeter] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - create greeting"
+2026-12-05T12:32:00.670+01:00  INFO 92362 --- [greeter] [    Test worker] o.f.core.internal.command.DbMigrate      : Successfully applied 1 migration to schema "public", now at version v1 (execution time 00:00.008s)
+2026-12-05T12:32:00.702+01:00  INFO 92362 --- [greeter] [    Test worker] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-05T12:32:00.718+01:00  INFO 92362 --- [greeter] [    Test worker] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.2.25.Final
+2026-12-05T12:32:00.830+01:00  INFO 92362 --- [greeter] [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-05T12:32:00.839+01:00  INFO 92362 --- [greeter] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-05T12:32:00.853+01:00  INFO 92362 --- [greeter] [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@1c8d9ac9
+2026-12-05T12:32:00.854+01:00  INFO 92362 --- [greeter] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-05T12:32:00.878+01:00  INFO 92362 --- [greeter] [    Test worker] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:32913/test?loggerLevel=OFF]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 19.0
+	Default catalog/schema: test/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-05T12:32:01.105+01:00  INFO 92362 --- [greeter] [    Test worker] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-05T12:32:01.124+01:00  INFO 92362 --- [greeter] [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-05T12:32:01.147+01:00  INFO 92362 --- [greeter] [    Test worker] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-05T12:32:01.374+01:00  INFO 92362 --- [greeter] [    Test worker] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-12-05T12:32:01.395+01:00  INFO 92362 --- [greeter] [    Test worker] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 53483 (http) with context path '/'
+2026-12-05T12:32:01.398+01:00  INFO 92362 --- [greeter] [    Test worker] c.b.g.s.SpringbootApplicationTests       : Started SpringbootApplicationTests in 2.474 seconds (process running for 2.863)
+]]></system-out>
+  <system-err><![CDATA[Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (/Users/bogdanazaric/.gradle/caches/modules-2/files-2.1/net.bytebuddy/byte-buddy-agent/1.17.8/f09415827a71be7ed621c7bd02550678f28bc81c/byte-buddy-agent-1.17.8.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+]]></system-err>
+</testsuite>
