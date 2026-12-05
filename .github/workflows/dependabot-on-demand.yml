@@ -1,0 +1,126 @@
+# Runs Dependabot whenever you press "Run workflow" (GitHub has no way to start the hosted Dependabot on demand).
+#
+# The open-source Dependabot CLI computes the updates; .github/scripts/create-dependabot-cli-prs.sh then opens
+# one PR per update on a dependabot-cli/... branch, labelled easy / medium like hosted Dependabot's PRs, so the
+# Dependabot gate treats them the same way.
+#
+# Needs the repository secret DEPENDABOT_CLI_TOKEN: a fine-grained personal access token for this repository with
+# Contents, Pull requests and Workflows set to read and write. PRs opened with the built-in GITHUB_TOKEN would not
+# start the Build and Dependabot gate workflows, and the Workflows permission lets github_actions updates push
+# changes to .github/workflows.
+name: Dependabot on demand
+
+on:
+  workflow_dispatch:
+    inputs:
+      ecosystem:
+        description: Which ecosystem to update
+        type: choice
+        options: [all, gradle, docker_compose, github_actions]
+        default: all
+      dry_run:
+        description: Only print the PRs that would be opened
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: dependabot-on-demand
+  cancel-in-progress: false
+
+env:
+  DEPENDABOT_CLI_VERSION: v1.98.0
+
+jobs:
+  update:
+    name: update (${{ matrix.ecosystem }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # No write access here: some ecosystems run project code while resolving dependencies.
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        ecosystem: ${{ fromJSON(inputs.ecosystem == 'all' && '["gradle","docker_compose","github_actions"]' || format('["{0}"]', inputs.ecosystem)) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: repo
+          persist-credentials: false
+
+      - name: Download Dependabot CLI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          asset="dependabot-$DEPENDABOT_CLI_VERSION-linux-amd64.tar.gz"
+          gh release download "$DEPENDABOT_CLI_VERSION" --repo dependabot/cli -p "$asset" -p "$asset.md5"
+          echo "$(cut -d' ' -f1 "$asset.md5")  $asset" | md5sum -c -
+          tar xzf "$asset" dependabot
+          ./dependabot --version
+
+      - name: Run Dependabot
+        env:
+          LOCAL_GITHUB_ACCESS_TOKEN: ${{ github.token }}
+          ECOSYSTEM: ${{ matrix.ecosystem }}
+        run: |
+          set -euo pipefail
+          ./dependabot update "$ECOSYSTEM" "$GITHUB_REPOSITORY" --local repo --timeout 20m > result.jsonl
+          echo "Updates found:"
+          jq -r 'select(.type == "create_pull_request") | "  " + .data."pr-title"' result.jsonl
+
+      - name: Upload result
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dependabot-${{ matrix.ecosystem }}
+          path: result.jsonl
+          if-no-files-found: ignore
+
+  create-prs:
+    needs: update
+    # Open PRs for every ecosystem that produced a result, even if another one failed.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Check token
+        if: ${{ !inputs.dry_run }}
+        env:
+          TOKEN: ${{ secrets.DEPENDABOT_CLI_TOKEN }}
+        run: |
+          if [[ -z "$TOKEN" ]]; then
+            echo "::error::Repository secret DEPENDABOT_CLI_TOKEN is not set (see the comment at the top of this workflow)."
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          token: ${{ inputs.dry_run && github.token || secrets.DEPENDABOT_CLI_TOKEN }}
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: dependabot-*
+          path: results
+
+      - name: Create PRs
+        env:
+          GH_TOKEN: ${{ inputs.dry_run && github.token || secrets.DEPENDABOT_CLI_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          # Copied out first: the script checks out other commits while it works.
+          script="$RUNNER_TEMP/create-dependabot-cli-prs.sh"
+          cp .github/scripts/create-dependabot-cli-prs.sh "$script"
+          for dir in results/dependabot-*; do
+            ecosystem=${dir#results/dependabot-}
+            echo "::group::$ecosystem"
+            "$script" "$ecosystem" "$dir/result.jsonl"
+            echo "::endgroup::"
+          done

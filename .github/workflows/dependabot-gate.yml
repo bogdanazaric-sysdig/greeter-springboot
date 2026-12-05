@@ -5,7 +5,8 @@
 #
 # The "gate" job sets the commit status "dependabot/easy-updates" on the head commit of every open PR
 # into main: failure while any Dependabot PR labelled "easy" is open, success otherwise (Dependabot's own
-# PRs always get success, so they can be merged). Make that status a required check on main.
+# PRs, and the dependabot-cli/... PRs from "Dependabot on demand", always get success, so they can be
+# merged). Make that status a required check on main.
 #
 # Labels added with GITHUB_TOKEN don't trigger workflows, so classify and gate run in the same workflow.
 name: Dependabot gate
@@ -95,20 +96,23 @@ jobs:
           set -euo pipefail
 
           prs=$(gh pr list --state open --base main --limit 500 \
-            --json number,headRefOid,author,labels)
+            --json number,headRefOid,headRefName,author,labels)
 
-          blocking=$(jq -r '[.[]
-              | select(.author.login | test("dependabot"))
+          # Dependency PRs: hosted Dependabot's, and those from the "Dependabot on demand" workflow.
+          dep='def dep: (.author.login | test("dependabot")) or (.headRefName | startswith("dependabot-cli/"));'
+
+          blocking=$(jq -r "$dep"'[.[]
+              | select(dep)
               | select(any(.labels[]; .name == "easy"))
               | "#\(.number)"] | join(" ")' <<<"$prs")
           echo "Open easy Dependabot PRs: ${blocking:-none}"
 
-          jq -r '.[] | "\(.number) \(.headRefOid) \(.author.login | test("dependabot"))"' <<<"$prs" |
+          jq -r "$dep"'.[] | "\(.number) \(.headRefOid) \(dep)"' <<<"$prs" |
           while read -r number sha is_dependabot; do
             if [[ "$is_dependabot" == true || -z "$blocking" ]]; then
               state=success
               description="No open easy Dependabot PRs"
-              [[ "$is_dependabot" == true ]] && description="Dependabot PR, not gated"
+              [[ "$is_dependabot" == true ]] && description="Dependency PR, not gated"
             else
               state=failure
               description="Merge easy Dependabot PRs first: $blocking"
