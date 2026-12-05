@@ -129,6 +129,27 @@ class GreetingIntegrationTest {
 	}
 
 	@Test
+	void exportCsv_returnsAllGreetings_withQuotedTemplates() {
+		String lang = uniqueLanguage();
+		long id = createGreeting(lang, "Hi \"there\", {name}!");
+
+		String csv = client.get()
+			.uri("/api/greetings.csv")
+			.exchange()
+			.expectStatus()
+			.isOk()
+			.expectHeader()
+			.contentTypeCompatibleWith("text/csv")
+			.expectBody(String.class)
+			.returnResult()
+			.getResponseBody();
+
+		assertThat(csv).startsWith("id,language,template,createdAt,updatedAt\r\n");
+		assertThat(csv).contains(",en,\"Hello, {name}!\",");
+		assertThat(csv).containsPattern(id + "," + lang + ",\"Hi \"\"there\"\", \\{name}!\",\\S+,\\S+\r\n");
+	}
+
+	@Test
 	void create_persistsGreeting_andReturns201WithLocation() {
 		String lang = uniqueLanguage();
 

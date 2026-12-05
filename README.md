@@ -16,6 +16,7 @@ REST/JSON greeter backed by PostgreSQL. Greeting templates live in the `greeting
 |--------|-------------------------|-----------------------------------------------|
 | GET    | `/api/greet?name=&lang=`| Render a greeting (defaults: `World`, `en`)   |
 | GET    | `/api/greetings`        | List templates                                |
+| GET    | `/api/greetings.csv`    | Export templates as CSV                       |
 | GET    | `/api/greetings/{id}`   | Get one template                              |
 | POST   | `/api/greetings`        | Create `{"language":"it","template":"Ciao, {name}!"}` → 201 + `Location` |
 | PUT    | `/api/greetings/{id}`   | Replace a template                            |

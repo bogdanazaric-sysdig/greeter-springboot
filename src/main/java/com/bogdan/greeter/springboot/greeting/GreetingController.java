@@ -6,6 +6,8 @@ import com.bogdan.greeter.springboot.greeting.GreetingDtos.GreetingResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import org.apache.commons.csv.CSVFormat;
+import org.apache.commons.csv.CSVPrinter;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,6 +20,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import java.io.IOException;
+import java.io.StringWriter;
 import java.util.List;
 
 @RestController
@@ -39,6 +43,20 @@ public class GreetingController {
 	@GetMapping("/greetings")
 	public List<GreetingResponse> list() {
 		return service.findAll().stream().map(GreetingResponse::from).toList();
+	}
+
+	@GetMapping(value = "/greetings.csv", produces = "text/csv")
+	public String exportCsv() throws IOException {
+		var out = new StringWriter();
+		var format = CSVFormat.DEFAULT.builder()
+			.setHeader("id", "language", "template", "createdAt", "updatedAt")
+			.get();
+		try (var printer = new CSVPrinter(out, format)) {
+			for (Greeting g : service.findAll()) {
+				printer.printRecord(g.getId(), g.getLanguage(), g.getTemplate(), g.getCreatedAt(), g.getUpdatedAt());
+			}
+		}
+		return out.toString();
 	}
 
 	@GetMapping("/greetings/{id}")
