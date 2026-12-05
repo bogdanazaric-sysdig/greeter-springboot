@@ -1,0 +1,28 @@
+# Every update comes as its own PR (no groups). The "Dependabot gate" workflow labels each one:
+#   easy   - any Docker image bump, or a library/action patch bump
+#   medium - a library/action minor bump
+# Major library bumps get no class label.
+# Open "easy" PRs block merging of every other PR into main (required check "dependabot/easy-updates").
+#
+# The limit is raised from the default 5 so queued easy updates show up as open PRs and gate merges.
+#
+# Run ad hoc: Insights -> Dependency graph -> Dependabot -> "Check for updates" next to an ecosystem.
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 20
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 20
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 20

@@ -1,0 +1,122 @@
+# Classifies Dependabot PRs and blocks merging into main while "easy" Dependabot PRs are open.
+#
+#   easy   - Docker image bump (any version jump), or library/action semver patch bump
+#   medium - library/action semver minor bump
+#
+# The "gate" job sets the commit status "dependabot/easy-updates" on the head commit of every open PR
+# into main: failure while any Dependabot PR labelled "easy" is open, success otherwise (Dependabot's own
+# PRs always get success, so they can be merged). Make that status a required check on main.
+#
+# Labels added with GITHUB_TOKEN don't trigger workflows, so classify and gate run in the same workflow.
+name: Dependabot gate
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, closed, labeled, unlabeled]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  classify:
+    if: >-
+      github.event_name == 'pull_request'
+      && github.event.action != 'closed'
+      && github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    steps:
+      - name: Fetch Dependabot metadata
+        id: meta
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+
+      - name: Label PR as easy or medium
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          ECOSYSTEM: ${{ steps.meta.outputs.package-ecosystem }}
+          UPDATE_TYPE: ${{ steps.meta.outputs.update-type }}
+        run: |
+          set -euo pipefail
+
+          if [[ "$ECOSYSTEM" == docker* ]] || [[ "$UPDATE_TYPE" == version-update:semver-patch ]]; then
+            class=easy
+          elif [[ "$UPDATE_TYPE" == version-update:semver-minor ]]; then
+            class=medium
+          else
+            class=""
+          fi
+          echo "PR #$PR: ecosystem=$ECOSYSTEM update-type=$UPDATE_TYPE -> class=${class:-none}"
+
+          gh label create easy   --color 0e8a16 --description "Dependabot: Docker bump or patch update" --force
+          gh label create medium --color fbca04 --description "Dependabot: minor update" --force
+
+          current=$(gh pr view "$PR" --json labels --jq '.labels[].name')
+          args=()
+          for l in easy medium; do
+            if [[ "$l" == "$class" ]]; then
+              args+=(--add-label "$l")
+            elif grep -qx "$l" <<<"$current"; then
+              args+=(--remove-label "$l")
+            fi
+          done
+          if (( ${#args[@]} )); then
+            gh pr edit "$PR" "${args[@]}"
+          fi
+
+  gate:
+    needs: classify
+    # Run after classify, or when classify was skipped (non-Dependabot PR, closed PR, manual run).
+    if: >-
+      always()
+      && needs.classify.result != 'failure'
+      && needs.classify.result != 'cancelled'
+      && (github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork)
+    runs-on: ubuntu-latest
+    # Each run re-evaluates every open PR, so a newer pending run can safely replace an older one.
+    concurrency:
+      group: dependabot-gate
+      cancel-in-progress: false
+    permissions:
+      pull-requests: read
+      statuses: write
+    steps:
+      - name: Set dependabot/easy-updates status on open PRs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+
+          prs=$(gh pr list --state open --base main --limit 500 \
+            --json number,headRefOid,author,labels)
+
+          blocking=$(jq -r '[.[]
+              | select(.author.login | test("dependabot"))
+              | select(any(.labels[]; .name == "easy"))
+              | "#\(.number)"] | join(" ")' <<<"$prs")
+          echo "Open easy Dependabot PRs: ${blocking:-none}"
+
+          jq -r '.[] | "\(.number) \(.headRefOid) \(.author.login | test("dependabot"))"' <<<"$prs" |
+          while read -r number sha is_dependabot; do
+            if [[ "$is_dependabot" == true || -z "$blocking" ]]; then
+              state=success
+              description="No open easy Dependabot PRs"
+              [[ "$is_dependabot" == true ]] && description="Dependabot PR, not gated"
+            else
+              state=failure
+              description="Merge easy Dependabot PRs first: $blocking"
+            fi
+            echo "PR #$number ($sha): $state"
+            gh api --silent "repos/$GH_REPO/statuses/$sha" \
+              -f state="$state" \
+              -f context="dependabot/easy-updates" \
+              -f description="${description:0:140}" \
+              -f target_url="$RUN_URL"
+          done
