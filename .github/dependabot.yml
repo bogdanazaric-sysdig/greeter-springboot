@@ -1,0 +1,31 @@
+# Dependabot updates are classified by the "Dependabot gate" workflow:
+#   easy   - any Docker image bump, or a library/action patch bump
+#   medium - a library/action minor bump
+# Major library bumps get no class label and come as individual PRs.
+# Open "easy" PRs block merging of every other PR into main (required check "dependabot/easy-updates").
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      gradle-patch:
+        update-types: [patch]
+      gradle-minor:
+        update-types: [minor]
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions-patch:
+        update-types: [patch]
+      actions-minor:
+        update-types: [minor]
